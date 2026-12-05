@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频下载</title>
+<style>
+  :root{--bg:#0b0d10;--card:#15181e;--line:#262b34;--text:#e8eaed;--muted:#9aa3ae;--accent:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(1200px 600px at 50% -10%,#1b2130,var(--bg));color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+  .card{width:100%;max-width:880px;background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  h1{margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:.3px;word-break:break-word}
+  .meta{margin:0 0 20px;color:var(--muted);font-size:13px;min-height:18px}
+  .stage{background:#000;border-radius:14px;overflow:hidden}
+  video{width:100%;max-height:70vh;display:block;background:#000}
+  .notice{display:none;padding:22px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);font-size:14px}
+  .notice strong{display:block;margin-bottom:6px;color:var(--text);font-size:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .btn{appearance:none;border:1px solid var(--line);background:#1c2027;color:var(--text);padding:12px 20px;
+    border-radius:10px;font-size:14px;cursor:pointer;text-decoration:none;transition:.15s;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{background:#232833;border-color:#333a45}
+  .btn.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
+  .btn.primary:hover{background:#2f6fe0}
+  .hint{margin:16px 0 0;color:var(--muted);font-size:12.5px;line-height:1.7}
+  @media(max-width:600px){.card{padding:18px;border-radius:16px}h1{font-size:18px}.btn{flex:1}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1 id="title">视频</h1>
+  <p class="meta" id="meta"></p>
+
+  <div class="stage" id="stage">
+    <video id="player" controls playsinline preload="metadata"></video>
+  </div>
+  <div class="notice" id="notice">
+    <strong>此文件无法在浏览器内播放</strong>
+    点击下方「下载原片」保存到本地观看
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" id="download" href="#" download>下载原片</a>
+    <button class="btn" id="copy" type="button">复制本页链接</button>
+  </div>
+
+  <p class="hint">在线播放卡顿通常是网络原因，直接下载即可。建议使用 Chrome / Edge。</p>
+</main>
+
+<script>
+// ===== 只需要改这里 =====
+const VIDEO = {
+  title: "视频",
+  desc: "",
+  size: "约 167 MB",
+  src: "https://github.com/Liberoam/forgotten-children-aid-or-home/releases/download/V1/-.mp4"
+};
+// ========================
+
+const $ = (id) => document.getElementById(id);
+const configured = !VIDEO.src.includes("用户名");
+
+document.title = VIDEO.title;
+$("title").textContent = VIDEO.title;
+$("meta").textContent = [VIDEO.desc, VIDEO.size].filter(Boolean).join(" · ");
+
+if (configured) {
+  $("download").href = VIDEO.src;
+  $("player").src = VIDEO.src;
+} else {
+  $("meta").textContent = "请先在 index.html 中填入视频直链";
+  $("stage").style.display = "none";
+  $("download").style.display = "none";
+}
+
+$("player").addEventListener("error", () => {
+  $("stage").style.display = "none";
+  $("notice").style.display = "block";
+});
+
+$("copy").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText(location.href);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = location.href;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  btn.textContent = "已复制";
+  setTimeout(() => (btn.textContent = "复制本页链接"), 1500);
+});
+</script>
+</body>
+</html>
